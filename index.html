@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财富产品推荐系统 v2.1 - 全球访问版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f7;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 300;
+        }
+        
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        .select-box {
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            min-width: 120px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .products-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .section-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .products-table th,
+        .products-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .products-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+        
+        .products-table tr:hover {
+            background: #f8f9ff;
+        }
+        
+        .risk-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .risk-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        /* 功能导航样式 */
+        .function-nav {
+            margin-bottom: 25px;
+        }
+        
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .nav-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border: 1px solid #e8ecf0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .nav-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+        
+        .nav-card.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .nav-card.loading .nav-icon {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .nav-icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .nav-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .nav-desc {
+            font-size: 0.8em;
+            color: #666;
+            line-height: 1.3;
+        }
+        
+        /* 全页模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .modal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .modal-content {
+            background-color: transparent;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            padding: 40px 50px 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        
+        .modal-title {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close {
+            color: white;
+            font-size: 36px;
+            font-weight: 300;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .close:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .modal-body {
+            flex: 1;
+            padding: 40px 50px 60px;
+            background: white;
+            margin: 0 20px 20px;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .modal-body::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        .content-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .news-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .news-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .news-meta {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .news-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+        
+        .news-link:hover {
+            text-decoration: underline;
+        }
+        
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9ff;
+            border-radius: 12px;
+        }
+        
+        .market-info {
+            flex: 1;
+        }
+        
+        .market-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .market-analysis {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .market-stats {
+            text-align: right;
+        }
+        
+        .market-heat {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .market-flow {
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .nav-card {
+                min-height: 100px;
+                padding: 12px;
+            }
+            
+            .nav-icon {
+                font-size: 1.8em;
+                margin-bottom: 6px;
+            }
+            
+            .nav-title {
+                font-size: 0.9em;
+            }
+            
+            .nav-desc {
+                font-size: 0.75em;
+            }
+            
+            .modal-title {
+                font-size: 2em;
+            }
+            
+            .modal-header {
+                padding: 30px 30px 20px;
+            }
+            
+            .modal-body {
+                padding: 30px 30px 40px;
+                margin: 0 10px 10px;
+            }
+            
+            .section-title {
+                font-size: 1.2em;
+                padding: 12px 16px;
+            }
+            
+            .controls-row {
+                flex-direction: column;
+            }
+            
+            .search-input,
+            .select-box {
+                width: 100%;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .products-table {
+                font-size: 0.9em;
+            }
+            
+            .products-table th,
+            .products-table td {
+                padding: 10px 8px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-card {
+                min-height: 80px;
+            }
+            
+            .modal-title {
+                font-size: 1.6em;
+            }
+            
+            .modal-header {
+                padding: 20px 20px 15px;
+            }
+            
+            .modal-body {
+                padding: 20px 20px 30px;
+                margin: 0 5px 5px;
+            }
+            
+            .close {
+                width: 40px;
+                height: 40px;
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✨ 财富产品推荐系统 2.0 🧠</h1>
+        <p class="subtitle">智能推荐 · 实时分析 · 精准投资</p>
+    </div>
+    
+    <div class="container">
+        <!-- 统计卡片 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalProducts">-</div>
+                <div class="stat-label">产品总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highYieldCount">-</div>
+                <div class="stat-label">高收益产品</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="lowRiskCount">-</div>
+                <div class="stat-label">低风险产品</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="todayUpdate">今日</div>
+                <div class="stat-label">数据更新</div>
+            </div>
+        </div>
+        
+        <!-- 功能导航区域 -->
+        <div class="function-nav">
+            <div class="nav-grid">
+                <div class="nav-card" onclick="showDailyReport()">
+                    <div class="nav-icon">📊</div>
+                    <div class="nav-title">每日报告</div>
+                    <div class="nav-desc">市场分析与产品预测</div>
+                </div>
+                <div class="nav-card" onclick="syncProducts()">
+                    <div class="nav-icon">🔄</div>
+                    <div class="nav-title">同步数据</div>
+                    <div class="nav-desc">更新理财产品信息</div>
+                </div>
+                <div class="nav-card" onclick="showHotNews()">
+                    <div class="nav-icon">📰</div>
+                    <div class="nav-title">金融资讯</div>
+                    <div class="nav-desc">热点新闻与市场动态</div>
+                </div>
+                <div class="nav-card" onclick="showMarketOverview()">
+                    <div class="nav-icon">💹</div>
+                    <div class="nav-title">市场概览</div>
+                    <div class="nav-desc">各类市场实时热度</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 产品管理导航区域 -->
+        <div class="function-nav">
+            <div class="nav-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 400px;">
+                <div class="nav-card" onclick="showAddProduct()">
+                    <div class="nav-icon">➕</div>
+                    <div class="nav-title">添加产品</div>
+                    <div class="nav-desc">自定义添加理财产品</div>
+                </div>
+                <div class="nav-card" onclick="showProductManagement()">
+                    <div class="nav-icon">📋</div>
+                    <div class="nav-title">产品管理</div>
+                    <div class="nav-desc">编辑和删除产品信息</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 搜索控制 -->
+        <div class="controls">
+            <div class="controls-row">
+                <input type="text" id="searchInput" class="search-input" placeholder="搜索产品名称...">
+                <select id="productType" class="select-box">
+                    <option value="">全部类型</option>
+                </select>
+                <select id="riskLevel" class="select-box">
+                    <option value="">全部风险</option>
+                </select>
+                <button class="btn btn-primary" onclick="searchProducts()">
+                    🔍 搜索
+                </button>
+                <button class="btn btn-secondary" onclick="resetSearch()">
+                    🔄 重置
+                </button>
+            </div>
+        </div>
+        
+        <!-- 产品列表 -->
+        <div class="products-section">
+            <div class="section-header">
+                <h2 class="section-title">💰 推荐产品</h2>
+            </div>
+            <div id="productsContainer">
+                <div class="loading">
+                    <p>正在加载产品数据...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">标题</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <!-- 内容将在这里动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let allProducts = [];
+        let filteredProducts = [];
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+        
+        // 初始化页面
+        async function initializePage() {
+            await loadProductTypes();
+            await loadRiskLevels();
+            await loadProducts();
+        }
+        
+        // 加载产品类型
+        async function loadProductTypes() {
+            try {
+                const response = await fetch('/api/product-types');
+                const data = await response.json();
+                const select = document.getElementById('productType');
+                
+                data.data.forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载产品类型失败:', error);
+            }
+        }
+        
+        // 加载风险等级
+        async function loadRiskLevels() {
+            try {
+                const response = await fetch('/api/risk-levels');
+                const data = await response.json();
+                const select = document.getElementById('riskLevel');
+                
+                data.data.forEach(level => {
+                    const option = document.createElement('option');
+                    option.value = level;
+                    option.textContent = level;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载风险等级失败:', error);
+            }
+        }
+        
+        // 加载产品数据
+        async function loadProducts() {
+            try {
+                console.log('开始加载产品数据...');
+                const response = await fetch('/api/products');
+                const data = await response.json();
+                
+                console.log('API响应:', data);
+                console.log('产品数量:', data.data ? data.data.length : 0);
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    allProducts = data.data;
+                    filteredProducts = [...allProducts];
+                    console.log('开始渲染产品...');
+                    renderProducts(filteredProducts);
+                    updateStats(filteredProducts);
+                    console.log('产品渲染完成');
+                } else {
+                    console.log('没有产品数据或响应失败');
+                    showEmpty('加载产品数据失败');
+                }
+            } catch (error) {
+                console.error('加载产品失败:', error);
+                showEmpty('网络错误，请稍后重试');
+            }
+        }
+        
+        // 搜索产品
+        function searchProducts() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const type = document.getElementById('productType').value;
+            const risk = document.getElementById('riskLevel').value;
+            
+            filteredProducts = allProducts.filter(product => {
+                const matchKeyword = !keyword || 
+                    product.name.toLowerCase().includes(keyword) ||
+                    product.description.toLowerCase().includes(keyword);
+                const matchType = !type || (product.type || product.productType) === type;
+                const matchRisk = !risk || (product.risk_level || product.riskLevel) === risk;
+                
+                return matchKeyword && matchType && matchRisk;
+            });
+            
+            renderProducts(filteredProducts);
+            updateStats(filteredProducts);
+        }
+        
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('productType').value = '';
+            document.getElementById('riskLevel').value = '';
+            
+            filteredProducts = [...allProducts];
+            renderProducts(filteredProducts);
+            updateStats(filteredProducts);
+        }
+        
+        // 渲染产品列表
+        function renderProducts(products) {
+            console.log('renderProducts被调用，产品数量:', products.length);
+            const container = document.getElementById('productsContainer');
+            
+            if (!container) {
+                console.error('找不到productsContainer元素');
+                return;
+            }
+            
+            if (products.length === 0) {
+                console.log('产品数量为0，显示空状态');
+                showEmpty('暂无匹配的产品');
+                return;
+            }
+            
+            console.log('开始生成产品表格HTML...');
+            
+            const tableHTML = `
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>产品名称</th>
+                            <th>类型</th>
+                            <th>预期收益率</th>
+                            <th>风险等级</th>
+                            <th>发行机构</th>
+                            <th>描述</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${products.map(product => `
+                            <tr>
+                                <td><strong>${product.name}</strong></td>
+                                <td>${product.type || product.productType}</td>
+                                <td style="color: #e74c3c; font-weight: bold;">${product.return_rate || product.returnRate}%</td>
+                                <td>
+                                    <span class="risk-badge ${getRiskClass(product.risk_level || product.riskLevel)}">
+                                        ${product.risk_level || product.riskLevel}
+                                    </span>
+                                </td>
+                                <td>${product.issuer || product.bank}</td>
+                                <td>${product.description}</td>
+                                <td>
+                                    <button class="btn btn-primary" onclick="recommendProduct('${product.name}')">
+                                        💬 推荐话术
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            console.log('设置container.innerHTML，HTML长度:', tableHTML.length);
+            container.innerHTML = tableHTML;
+            console.log('HTML设置完成，container内容:', container.innerHTML.length);
+        }
+        
+        // 显示空状态
+        function showEmpty(message) {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = `<div class="empty"><p>${message}</p></div>`;
+        }
+        
+        // 更新统计信息
+        function updateStats(products) {
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('highYieldCount').textContent = 
+                products.filter(p => (p.return_rate || p.returnRate) > 5).length;
+            document.getElementById('lowRiskCount').textContent = 
+                products.filter(p => (p.risk_level || p.riskLevel) === '低').length;
+        }
+        
+        // 获取风险等级样式类
+        function getRiskClass(riskLevel) {
+            switch(riskLevel) {
+                case '低': return 'risk-low';
+                case '中等': return 'risk-medium';
+                case '高': return 'risk-high';
+                default: return 'risk-medium';
+            }
+        }
+        
+        // 推荐产品话术
+        async function recommendProduct(productName) {
+            try {
+                const response = await fetch(`/api/recommend?product=${encodeURIComponent(productName)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const script = data.recommendation_script;
+                    alert(`推荐话术：\n\n${script.full_script}\n\n主要卖点：\n${script.features.join('\n')}`);
+                } else {
+                    alert('获取推荐话术失败：' + data.error);
+                }
+            } catch (error) {
+                console.error('获取推荐话术失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 模态框控制函数
+        function openModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            const modal = document.getElementById('modal');
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // 触发动画
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+        
+        // 只允许通过X按钮关闭，禁用外部点击关闭
+        // window.onclick 功能已禁用
+        
+        // 每日报告功能
+        async function showDailyReport() {
+            const navCard = event.target.closest('.nav-card');
+            navCard.classList.add('loading');
+            
+            try {
+                const response = await fetch('/api/daily-report');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const report = data.report;
+                    
+                    let content = `
+                        <div class="content-section">
+                            <div class="section-title">📊 市场总览</div>
+                            <div style="background: #f8f9ff; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="font-size: 1.1em; margin-bottom: 10px;">${report.market_analysis.summary}</div>
+                                <div style="color: #666; font-size: 0.9em;">报告日期: ${data.date}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 热门市场
+                    if (report.market_analysis.hot_markets.length > 0) {
+                        content += `
+                            <div class="content-section">
+                                <div class="section-title">🔥 热门市场</div>
+                        `;
+                        report.market_analysis.hot_markets.forEach(market => {
+                            content += `
+                                <div class="market-item">
+                                    <div class="market-info">
+                                        <div class="market-name">${market.name}</div>
+                                        <div class="market-analysis">${market.analysis}</div>
+                                    </div>
+                                    <div class="market-stats">
+                                        <div class="market-heat">${market.heat_score}/10</div>
+                                        <div class="market-flow">热度指数</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        content += `</div>`;
+                    }
+                    
+                    // 产品预测 - 使用真实产品数据
+                    if (report.product_predictions.length > 0) {
+                        content += `
+                            <div class="content-section">
+                                <div class="section-title">📈 产品预测分析</div>
+                        `;
+                        report.product_predictions.forEach(pred => {
+                            const trendIcon = pred.direction === '上升' ? '📈' : pred.direction === '下降' ? '📉' : '📊';
+                            const trendColor = pred.direction === '上升' ? '#22c55e' : pred.direction === '下降' ? '#ef4444' : '#667eea';
+                            
+                            content += `
+                                <div style="background: #f8f9ff; padding: 18px; margin-bottom: 16px; border-radius: 12px; border-left: 4px solid ${trendColor};">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                                        <div>
+                                            <div style="font-weight: 600; font-size: 1.1em; margin-bottom: 4px;">${trendIcon} ${pred.name}</div>
+                                            <div style="font-size: 0.9em; color: #666;">${pred.issuer || '发行机构'}</div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-size: 0.8em; color: #666; margin-bottom: 2px;">风险等级</div>
+                                            <div style="font-size: 0.9em; font-weight: 600;">${pred.risk_level || '中等'}</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 12px;">
+                                        <div style="text-align: center; background: white; padding: 10px; border-radius: 8px;">
+                                            <div style="font-size: 0.8em; color: #666; margin-bottom: 2px;">当前收益</div>
+                                            <div style="font-weight: bold; font-size: 1.1em;">${pred.current_return}%</div>
+                                        </div>
+                                        <div style="text-align: center; background: white; padding: 10px; border-radius: 8px;">
+                                            <div style="font-size: 0.8em; color: #666; margin-bottom: 2px;">预测收益</div>
+                                            <div style="font-weight: bold; font-size: 1.1em; color: ${trendColor};">${pred.predicted_return}%</div>
+                                        </div>
+                                        <div style="text-align: center; background: white; padding: 10px; border-radius: 8px;">
+                                            <div style="font-size: 0.8em; color: #666; margin-bottom: 2px;">置信度</div>
+                                            <div style="font-weight: bold; font-size: 1.1em;">${pred.confidence}%</div>
+                                        </div>
+                                    </div>
+                                    <div style="background: white; padding: 12px; border-radius: 8px; font-size: 0.9em;">
+                                        <div style="margin-bottom: 6px;"><strong>市场趋势：</strong> ${pred.trend}</div>
+                                        <div style="margin-bottom: 6px;"><strong>政策影响：</strong> ${pred.policy_impact}</div>
+                                        <div><strong>投资建议：</strong> ${pred.recommendation}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        content += `</div>`;
+                    }
+                    
+                    openModal('📊 每日报告', content);
+                } else {
+                    alert('获取每日报告失败');
+                }
+            } catch (error) {
+                console.error('获取每日报告失败:', error);
+                alert('网络错误，请稍后重试');
+            } finally {
+                navCard.classList.remove('loading');
+            }
+        }
+        
+        // 同步理财产品功能（简化版 - 显示当前产品数据）
+        async function syncProducts() {
+            const navCard = event.target.closest('.nav-card');
+            navCard.classList.add('loading');
+            
+            try {
+                const response = await fetch('/api/products');
+                const data = await response.json();
+                
+                let content = `
+                    <div class="content-section">
+                        <div class="section-title">🔄 产品数据概览</div>
+                        <div style="background: #f0f9ff; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                `;
+                
+                if (data.success) {
+                    const products = data.data;
+                    const productsByType = {};
+                    products.forEach(p => {
+                        productsByType[p.type] = (productsByType[p.type] || 0) + 1;
+                    });
+                    
+                    content += `
+                            <div style="color: #22c55e; font-size: 1.2em; margin-bottom: 15px;">✅ 数据加载成功！</div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                                    <div style="font-size: 2em; color: #22c55e; margin-bottom: 5px;">${products.length}</div>
+                                    <div style="color: #666;">总产品数</div>
+                                </div>
+                                <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                                    <div style="font-size: 2em; color: #667eea; margin-bottom: 5px;">${Object.keys(productsByType).length}</div>
+                                    <div style="color: #666;">产品类型</div>
+                                </div>
+                                <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                                    <div style="font-size: 2em; color: #f59e0b; margin-bottom: 5px;">${products.filter(p => p.return_rate > 5).length}</div>
+                                    <div style="color: #666;">高收益产品</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                                同步时间: ${new Date().toLocaleString()}
+                            </div>
+                    `;
+                    // 重新加载产品数据
+                    await loadProducts();
+                } else {
+                    content += `
+                            <div style="color: #ef4444; font-size: 1.2em; margin-bottom: 15px;">❌ 同步失败</div>
+                            <div style="padding: 15px; background: #fef2f2; border-radius: 8px; color: #dc2626;">
+                                错误信息: ${data.error || '未知错误'}
+                            </div>
+                    `;
+                }
+                
+                content += `
+                        </div>
+                    </div>
+                `;
+                
+                openModal('🔄 同步理财产品', content);
+            } catch (error) {
+                console.error('同步失败:', error);
+                const errorContent = `
+                    <div class="content-section">
+                        <div style="background: #fef2f2; padding: 20px; border-radius: 12px; color: #dc2626;">
+                            <div style="font-size: 1.2em; margin-bottom: 10px;">❌ 网络错误</div>
+                            <div>请检查网络连接后重试</div>
+                        </div>
+                    </div>
+                `;
+                openModal('🔄 同步理财产品', errorContent);
+            } finally {
+                navCard.classList.remove('loading');
+            }
+        }
+        
+        // 显示金融资讯（简化版 - 显示模拟新闻数据）
+        async function showHotNews() {
+            const navCard = event.target.closest('.nav-card');
+            navCard.classList.add('loading');
+            
+            try {
+                // 模拟新闻数据
+                const data = {
+                    success: true,
+                    hotTopics: [
+                        { title: '央行释放流动性 债券市场表现活跃', category: '政策解读', time: new Date(), heat: 95 },
+                        { title: '科技股领涨 A股市场情绪回暖', category: '市场动态', time: new Date(), heat: 88 },
+                        { title: '黄金价格突破新高 贵金属投资受关注', category: '商品期货', time: new Date(), heat: 82 },
+                        { title: '银行理财产品收益率企稳 固收类产品配置价值凸显', category: '理财资讯', time: new Date(), heat: 76 },
+                        { title: '基金发行回暖 权益类产品受到投资者青睐', category: '基金动态', time: new Date(), heat: 70 }
+                    ],
+                    marketSentiment: { overall: '乐观', score: 75 },
+                    keyWords: ['流动性', '科技股', '黄金', '理财产品', '基金发行'],
+                    lastUpdate: new Date()
+                };
+                
+                if (data.success) {
+                    const newsData = data;
+                    
+                    let content = `
+                        <div class="content-section">
+                            <div class="section-title">📊 市场情绪</div>
+                            <div style="background: #f0f9ff; padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
+                                <div style="font-size: 2.5em; margin-bottom: 10px;">${newsData.marketSentiment.score || 75}</div>
+                                <div style="font-size: 1.2em; font-weight: 600; color: #667eea; margin-bottom: 5px;">${newsData.marketSentiment.overall || '乐观'}</div>
+                                <div style="color: #666; font-size: 0.9em;">市场情绪指数</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 热点新闻
+                    if (newsData.hotTopics && newsData.hotTopics.length > 0) {
+                        content += `
+                            <div class="content-section">
+                                <div class="section-title">🔥 热点新闻</div>
+                        `;
+                        
+                        newsData.hotTopics.slice(0, 6).forEach((news, index) => {
+                            const impactColor = news.impact === '积极' ? '#22c55e' : news.impact === '消极' ? '#ef4444' : '#667eea';
+                            content += `
+                                <div class="news-item">
+                                    <div class="news-title">${news.title || `财经要闻 ${index + 1}`}</div>
+                                    <div class="news-meta">
+                                        <span style="color: ${impactColor};">影响: ${news.impact || '中性'}</span>
+                                        <span style="margin-left: 15px;">来源: ${news.source || '财经网'}</span>
+                                        <span style="margin-left: 15px;">时间: ${news.publishTime || new Date().toLocaleDateString()}</span>
+                                    </div>
+                                    ${news.url ? `<a href="${news.url}" target="_blank" class="news-link">查看原文 →</a>` : ''}
+                                </div>
+                            `;
+                        });
+                        content += `</div>`;
+                    }
+                    
+                    // 权威数据源
+                    content += `
+                        <div class="content-section">
+                            <div class="section-title">📊 权威数据源</div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                                <a href="https://www.eastmoney.com/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%); border-radius: 10px; text-decoration: none; color: white; transition: all 0.3s; box-shadow: 0 2px 8px rgba(238, 90, 82, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">📈 东方财富</div>
+                                    <div style="font-size: 0.8em; opacity: 0.9;">权威财经资讯</div>
+                                </a>
+                                <a href="https://www.sina.com.cn/money/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); border-radius: 10px; text-decoration: none; color: white; transition: all 0.3s; box-shadow: 0 2px 8px rgba(68, 160, 141, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">💰 新浪财经</div>
+                                    <div style="font-size: 0.8em; opacity: 0.9;">实时金融数据</div>
+                                </a>
+                                <a href="https://finance.qq.com/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; text-decoration: none; color: white; transition: all 0.3s; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">📊 腾讯财经</div>
+                                    <div style="font-size: 0.8em; opacity: 0.9;">全面财经服务</div>
+                                </a>
+                                <a href="https://wallstreetcn.com/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 10px; text-decoration: none; color: white; transition: all 0.3s; box-shadow: 0 2px 8px rgba(245, 87, 108, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">🌐 华尔街见闻</div>
+                                    <div style="font-size: 0.8em; opacity: 0.9;">全球金融资讯</div>
+                                </a>
+                                <a href="https://finance.china.com.cn/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); border-radius: 10px; text-decoration: none; color: #333; transition: all 0.3s; box-shadow: 0 2px 8px rgba(252, 182, 159, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">🏦 中华网财经</div>
+                                    <div style="font-size: 0.8em; opacity: 0.8;">政策解读分析</div>
+                                </a>
+                                <a href="https://www.chinawealth.com.cn/" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border-radius: 10px; text-decoration: none; color: #333; transition: all 0.3s; box-shadow: 0 2px 8px rgba(168, 237, 234, 0.3);">
+                                    <div style="font-weight: 600; margin-bottom: 3px; font-size: 0.95em;">🏛️ 中国理财网</div>
+                                    <div style="font-size: 0.8em; opacity: 0.8;">官方理财平台</div>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 热门关键词
+                    if (newsData.keyWords && newsData.keyWords.length > 0) {
+                        content += `
+                            <div class="content-section">
+                                <div class="section-title">🏷️ 热门关键词</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        `;
+                        newsData.keyWords.slice(0, 12).forEach(keyword => {
+                            content += `
+                                <span style="background: #667eea; color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9em;">
+                                    ${keyword}
+                                </span>
+                            `;
+                        });
+                        content += `
+                                </div>
+                                <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                                    ⏰ 更新时间: ${new Date(newsData.lastUpdate).toLocaleString()}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    openModal('📰 金融资讯', content);
+                } else {
+                    alert('获取金融资讯失败');
+                }
+            } catch (error) {
+                console.error('获取金融资讯失败:', error);
+                alert('网络错误，请稍后重试');
+            } finally {
+                navCard.classList.remove('loading');
+            }
+        }
+        
+        // 显示市场概览
+        async function showMarketOverview() {
+            const navCard = event.target.closest('.nav-card');
+            navCard.classList.add('loading');
+            
+            try {
+                const response = await fetch('/api/hot-markets');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const markets = data.data;
+                    
+                    let content = `
+                        <div class="content-section">
+                            <div class="section-title">💹 市场热度排行</div>
+                    `;
+                    
+                    markets.forEach((market, index) => {
+                        const trend = market.flow_direction === '流入' ? '📈' : market.flow_direction === '流出' ? '📉' : '📊';
+                        const trendColor = market.flow_direction === '流入' ? '#22c55e' : market.flow_direction === '流出' ? '#ef4444' : '#667eea';
+                        const heatColor = market.heat_score >= 8 ? '#ef4444' : market.heat_score >= 6 ? '#f59e0b' : '#22c55e';
+                        
+                        content += `
+                            <div class="market-item">
+                                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                    <div style="background: ${heatColor}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 15px;">
+                                        ${index + 1}
+                                    </div>
+                                    <div class="market-info" style="flex: 1;">
+                                        <div class="market-name">${market.market_type}</div>
+                                        <div style="display: flex; gap: 20px; margin-top: 5px;">
+                                            <span style="color: ${heatColor}; font-weight: bold;">热度: ${market.heat_score}/10</span>
+                                            <span style="color: ${trendColor};">${trend} ${market.flow_direction}</span>
+                                            <span style="color: #666;">成交量: ${market.volume.toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="background: #f8f9ff; padding: 12px; border-radius: 8px; font-size: 0.9em; color: #666;">
+                                    💡 ${market.analysis}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    content += `</div>`;
+                    
+                    // 添加市场摘要
+                    const hotMarkets = markets.filter(m => m.heat_score >= 7).length;
+                    const inflowMarkets = markets.filter(m => m.flow_direction === '流入').length;
+                    const totalVolume = markets.reduce((sum, m) => sum + m.volume, 0);
+                    
+                    content += `
+                        <div class="content-section">
+                            <div class="section-title">📊 市场摘要</div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+                                <div style="text-align: center; padding: 20px; background: #f0f9ff; border-radius: 12px;">
+                                    <div style="font-size: 2em; color: #ef4444; margin-bottom: 5px;">${hotMarkets}</div>
+                                    <div style="color: #666; font-size: 0.9em;">热门市场</div>
+                                </div>
+                                <div style="text-align: center; padding: 20px; background: #f0fdf4; border-radius: 12px;">
+                                    <div style="font-size: 2em; color: #22c55e; margin-bottom: 5px;">${inflowMarkets}</div>
+                                    <div style="color: #666; font-size: 0.9em;">资金流入</div>
+                                </div>
+                                <div style="text-align: center; padding: 20px; background: #fffbeb; border-radius: 12px;">
+                                    <div style="font-size: 1.5em; color: #f59e0b; margin-bottom: 5px;">${(totalVolume / 10000).toFixed(1)}万</div>
+                                    <div style="color: #666; font-size: 0.9em;">总成交量</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 12px; font-size: 0.9em; color: #666;">
+                                ⏰ 数据更新时间: ${new Date().toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                    
+                    openModal('💹 市场概览', content);
+                } else {
+                    alert('获取市场概览失败');
+                }
+            } catch (error) {
+                console.error('获取市场概览失败:', error);
+                alert('网络错误，请稍后重试');
+            } finally {
+                navCard.classList.remove('loading');
+            }
+        }
+        
+        // 回车键搜索
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts();
+            }
+        });
+        
+        // 添加产品功能
+        function showAddProduct() {
+            const content = `
+                <div class="content-section">
+                    <div class="section-title">➕ 添加新产品</div>
+                    <form id="addProductForm" style="max-width: 600px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">产品名称 *</label>
+                                <input type="text" id="productName" required 
+                                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">发行机构 *</label>
+                                <input type="text" id="productIssuer" required 
+                                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">产品类型 *</label>
+                                <select id="productTypeAdd" required 
+                                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                                    <option value="">请选择</option>
+                                    <option value="净值型">净值型</option>
+                                    <option value="固收类">固收类</option>
+                                    <option value="混合型">混合型</option>
+                                    <option value="货币型">货币型</option>
+                                    <option value="债券型">债券型</option>
+                                    <option value="股票型">股票型</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">预期收益率 (%) *</label>
+                                <input type="number" id="productReturn" step="0.01" min="0" max="20" required 
+                                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">风险等级 *</label>
+                                <select id="productRisk" required 
+                                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                                    <option value="">请选择</option>
+                                    <option value="低">低风险</option>
+                                    <option value="中等">中等风险</option>
+                                    <option value="中高">中高风险</option>
+                                    <option value="高">高风险</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">投资期限</label>
+                                <input type="text" id="productDuration" placeholder="如：365天" 
+                                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600;">起投金额 (元)</label>
+                                <input type="number" id="productMinAmount" min="0" step="1000" placeholder="如：10000" 
+                                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">产品描述</label>
+                            <textarea id="productDescription" rows="3" 
+                                      style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"
+                                      placeholder="请输入产品的详细描述和特点"></textarea>
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <button type="button" onclick="submitAddProduct()" 
+                                    style="background: #667eea; color: white; border: none; padding: 15px 40px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-right: 15px;">
+                                ✅ 添加产品
+                            </button>
+                            <button type="button" onclick="closeModal()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 15px 40px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                                取消
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            openModal('➕ 添加新产品', content);
+        }
+        
+        // 提交添加产品
+        async function submitAddProduct() {
+            const product = {
+                name: document.getElementById('productName').value,
+                issuer: document.getElementById('productIssuer').value,
+                type: document.getElementById('productTypeAdd').value,
+                return_rate: parseFloat(document.getElementById('productReturn').value),
+                risk_level: document.getElementById('productRisk').value,
+                duration: document.getElementById('productDuration').value || '365天',
+                min_amount: parseInt(document.getElementById('productMinAmount').value) || 10000,
+                description: document.getElementById('productDescription').value || '用户自定义添加的理财产品'
+            };
+            
+            // 验证必填字段
+            if (!product.name || !product.issuer || !product.type || !product.return_rate || !product.risk_level) {
+                alert('请填写所有必填字段！');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/products/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(product)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('产品添加成功！');
+                    closeModal();
+                    // 重新加载产品列表
+                    await loadProducts();
+                } else {
+                    alert('添加失败：' + data.error);
+                }
+            } catch (error) {
+                console.error('添加产品失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 产品管理功能  
+        async function showProductManagement() {
+            try {
+                const response = await fetch('/api/products');
+                const data = await response.json();
+                
+                if (data.success) {
+                    let content = `
+                        <div class="content-section">
+                            <div class="section-title">📋 产品管理</div>
+                            <div style="background: #f8f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                <p style="margin: 0; color: #666;">系统产品来自真实数据源，用户添加的产品可以编辑和删除</p>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="background: #f8f9fa;">
+                                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">产品名称</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">类型</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">收益率</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">风险</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">来源</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+                    
+                    data.data.forEach(product => {
+                        const isUserAdded = product.source && product.source.includes('user_added');
+                        const sourceText = isUserAdded ? '👤 用户添加' : '🌐 真实数据';
+                        const deleteButton = isUserAdded ? 
+                            `<button onclick="deleteProduct(${product.id})" 
+                                     style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 8px;">
+                                🗑️ 删除
+                             </button>` : '';
+                        
+                        content += `
+                            <tr style="border-bottom: 1px solid #eee; hover: background: #f8f9ff;">
+                                <td style="padding: 12px; border: 1px solid #ddd;">
+                                    <strong>${product.name}</strong>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">${product.type}</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; color: #e74c3c; font-weight: bold;">
+                                    ${product.return_rate}%
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">
+                                    <span class="risk-badge ${getRiskClass(product.risk_level)}">${product.risk_level}</span>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #ddd;">${sourceText}</td>
+                                <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">
+                                    ${isUserAdded ? 
+                                        `<span style="color: #28a745; font-size: 12px;">✅ 可管理</span>` : 
+                                        `<span style="color: #6c757d; font-size: 12px;">🔒 系统数据</span>`
+                                    }
+                                    ${deleteButton}
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    content += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                    
+                    openModal('📋 产品管理', content);
+                } else {
+                    alert('加载产品列表失败：' + data.error);
+                }
+            } catch (error) {
+                console.error('获取产品管理数据失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 删除产品
+        async function deleteProduct(productId) {
+            if (!confirm('确定要删除这个产品吗？此操作不可逆！')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/products/delete/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('产品删除成功！');
+                    // 重新加载产品管理界面
+                    await showProductManagement();
+                    // 重新加载主页产品列表
+                    await loadProducts();
+                } else {
+                    alert('删除失败：' + data.error);
+                }
+            } catch (error) {
+                console.error('删除产品失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+    </script>
+</body>
+</html>
